@@ -49,6 +49,24 @@ function cph_element_path( $slug ) {
 }
 
 /**
+ * Enqueue an on-render element's assets from its render callback.
+ *
+ * For elements whose element.php sets 'enqueue' => 'on_render'. Returns a
+ * stylesheet <link> when called after wp_head; echo it before the markup.
+ *
+ * @since 1.15.0
+ *
+ * @param string $slug Element slug (directory name under elements/).
+ * @return string Late stylesheet markup, or ''.
+ */
+function cph_enqueue_element_assets( $slug ) {
+	if ( empty( $GLOBALS['cph_elements_loader'] ) || ! ( $GLOBALS['cph_elements_loader'] instanceof CPH_Element_Loader ) ) {
+		return '';
+	}
+	return $GLOBALS['cph_elements_loader']->enqueue_element_assets( $slug );
+}
+
+/**
  * Load shared classes.
  */
 require_once CPH_ELEMENTS_PATH . 'shared/class-cph-github-updater.php';
@@ -77,6 +95,7 @@ function cph_elements_init() {
 	// Boot the loader.
 	$loader = new CPH_Element_Loader( $config );
 	$loader->init();
+	$GLOBALS['cph_elements_loader'] = $loader;
 
 	// Boot the GSAP manager.
 	$gsap = new CPH_GSAP( $loader );

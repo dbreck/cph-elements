@@ -54,6 +54,16 @@ class CPH_GSAP {
 			'handle' => 'fg-gsap-inertia',
 			'deps'   => array( 'fg-gsap-core' ),
 		),
+		'observer'      => array(
+			'file'   => 'Observer.min.js',
+			'handle' => 'fg-gsap-observer',
+			'deps'   => array( 'fg-gsap-core' ),
+		),
+		'customease'    => array(
+			'file'   => 'CustomEase.min.js',
+			'handle' => 'fg-gsap-customease',
+			'deps'   => array( 'fg-gsap-core' ),
+		),
 	);
 
 	/**
@@ -124,6 +134,38 @@ class CPH_GSAP {
 	}
 
 	/**
+	 * Register (without enqueuing) GSAP modules by key.
+	 *
+	 * Handles a theme already registered are left alone, as in enqueue().
+	 * Scripts that list the fg-gsap-* handles as dependencies pull them in.
+	 *
+	 * @since 1.15.0
+	 *
+	 * @param array $module_keys Module keys, e.g. array( 'core', 'draggable' ).
+	 */
+	public static function register_modules( $module_keys ) {
+		foreach ( array_unique( (array) $module_keys ) as $module_key ) {
+			if ( ! isset( self::$modules[ $module_key ] ) ) {
+				continue;
+			}
+
+			$module = self::$modules[ $module_key ];
+
+			if ( wp_script_is( $module['handle'], 'registered' ) ) {
+				continue;
+			}
+
+			wp_register_script(
+				$module['handle'],
+				self::CDN_BASE . $module['file'],
+				$module['deps'],
+				'3.13.0',
+				true
+			);
+		}
+	}
+
+	/**
 	 * Collect unique GSAP module needs from all active elements.
 	 *
 	 * @since 1.0.0
@@ -135,6 +177,11 @@ class CPH_GSAP {
 		$elements = $this->loader->get_elements();
 
 		foreach ( $elements as $config ) {
+			// On-render elements register their modules when they render
+			// (CPH_Element_Loader::enqueue_element_assets), not sitewide.
+			if ( $this->loader->is_on_render( $config ) ) {
+				continue;
+			}
 			if ( ! empty( $config['gsap'] ) && is_array( $config['gsap'] ) ) {
 				$needed = array_merge( $needed, $config['gsap'] );
 			}

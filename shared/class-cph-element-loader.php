@@ -208,9 +208,21 @@ class CPH_Element_Loader {
 				continue;
 			}
 
+			// On-render elements only register here; render enqueues them.
+			$on_render = $this->is_on_render( $config );
+
 			foreach ( $config['assets']['css'] as $asset ) {
 				$file = $config['dir'] . $asset['file'];
 				if ( file_exists( $file ) ) {
+					if ( $on_render ) {
+						wp_register_style(
+							$asset['handle'],
+							cph_element_url( $slug ) . $asset['file'],
+							array(),
+							CPH_ELEMENTS_VERSION
+						);
+						continue;
+					}
 					wp_enqueue_style(
 						$asset['handle'],
 						cph_element_url( $slug ) . $asset['file'],
@@ -220,6 +232,10 @@ class CPH_Element_Loader {
 				}
 			}
 		}
+
+		// Load on-render assets in <head> when the queried post already
+		// contains the shortcode (or the WPBakery frontend editor is open).
+		$this->preload_on_render_assets();
 	}
 
 	/**
@@ -237,10 +253,22 @@ class CPH_Element_Loader {
 				continue;
 			}
 
+			$on_render = $this->is_on_render( $config );
+
 			foreach ( $config['assets']['js'] as $asset ) {
 				$file = $config['dir'] . $asset['file'];
 				if ( file_exists( $file ) ) {
 					$deps = isset( $asset['deps'] ) ? $asset['deps'] : array();
+					if ( $on_render ) {
+						wp_register_script(
+							$asset['handle'],
+							cph_element_url( $slug ) . $asset['file'],
+							$deps,
+							CPH_ELEMENTS_VERSION,
+							true
+						);
+						continue;
+					}
 					wp_enqueue_script(
 						$asset['handle'],
 						cph_element_url( $slug ) . $asset['file'],
@@ -310,6 +338,106 @@ class CPH_Element_Loader {
 
 		return '<input type="range" min="' . esc_attr( $min ) . '" max="' . esc_attr( $max ) . '" step="' . esc_attr( $step ) . '" '
 			. 'name="' . esc_attr( $settings['param_name'] ) . '" class="wpb_vc_param_value" value="' . esc_attr( $value ) . '" />';
+	}
+
+	/**
+	 * Whether an element loads its assets only when its shortcode renders.
+	 *
+	 * Opt in from element.php with 'enqueue' => 'on_render'. Every other
+	 * value (or none) keeps the original always-enqueued behavior.
+	 *
+	 * @since 1.15.0
+	 *
+	 * @param array $config Element config array.
+	 * @return bool
+	 */
+	public function is_on_render( $config ) {
+		return isset( $config['enqueue'] ) && 'on_render' === $config['enqueue'];
+	}
+
+	/**
+	 * Enqueue an on-render element's CSS + JS (and the GSAP modules it needs).
+	 *
+	 * Called from the element's render callback. Scripts are footer scripts,
+	 * so they still print when the shortcode renders mid-page. Styles
+	 * enqueued after wp_head would only print in the footer (a flash of
+	 * unstyled content), so in that case the stylesheet <link> is returned
+	 * for the caller to output right before its markup.
+	 *
+	 * @since 1.15.0
+	 *
+	 * @param string $slug Element slug.
+	 * @return string Inline <link> markup for late styles, or ''.
+	 */
+	public function enqueue_element_assets( $slug ) {
+		if ( empty( $this->elements[ $slug ] ) ) {
+			return '';
+		}
+
+		$config = $this->elements[ $slug ];
+
+		// Register the GSAP modules the element needs (skips handles a theme
+		// already registered). The element's own script lists the fg-gsap-*
+		// handles as dependencies, so enqueuing it pulls them in.
+		if ( ! empty( $config['gsap'] ) && is_array( $config['gsap'] ) && class_exists( 'CPH_GSAP' ) ) {
+			CPH_GSAP::register_modules( $config['gsap'] );
+		}
+
+		if ( ! empty( $config['assets']['js'] ) ) {
+			foreach ( $config['assets']['js'] as $asset ) {
+				if ( wp_script_is( $asset['handle'], 'registered' ) ) {
+					wp_enqueue_script( $asset['handle'] );
+				}
+			}
+		}
+
+		$late_styles = '';
+		if ( ! empty( $config['assets']['css'] ) ) {
+			foreach ( $config['assets']['css'] as $asset ) {
+				$handle = $asset['handle'];
+				if ( ! wp_style_is( $handle, 'registered' ) || wp_style_is( $handle, 'done' ) ) {
+					continue;
+				}
+				if ( did_action( 'wp_head' ) && ! doing_action( 'wp_head' ) ) {
+					ob_start();
+					wp_print_styles( array( $handle ) );
+					$late_styles .= ob_get_clean();
+				} else {
+					wp_enqueue_style( $handle );
+				}
+			}
+		}
+
+		return $late_styles;
+	}
+
+	/**
+	 * Enqueue on-render elements early when we can tell the page uses them.
+	 *
+	 * Runs inside wp_enqueue_scripts. Puts the CSS in <head> (no flash) when
+	 * the queried singular post contains the shortcode, and always loads the
+	 * assets inside the WPBakery frontend editor, where elements can be added
+	 * after page load.
+	 *
+	 * @since 1.15.0
+	 */
+	private function preload_on_render_assets() {
+		if ( is_admin() ) {
+			return;
+		}
+
+		$editor = function_exists( 'vc_is_page_editable' ) && vc_is_page_editable();
+		$post   = is_singular() ? get_queried_object() : null;
+
+		foreach ( $this->elements as $slug => $config ) {
+			if ( ! $this->is_on_render( $config ) ) {
+				continue;
+			}
+			$in_post = $post instanceof WP_Post && has_shortcode( $post->post_content, $config['shortcode'] );
+			if ( $editor || $in_post ) {
+				$this->enqueue_element_assets( $slug );
+			}
+		}
 	}
 
 	/**

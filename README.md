@@ -153,6 +153,22 @@ return array(
 
 Add the corresponding map, render, and asset files. The loader picks it up automatically on next page load.
 
+### Loading assets only where the element is used (`enqueue => on_render`)
+
+By default an element's CSS/JS (and its GSAP modules) load on every front-end page. An element can opt out of that by adding:
+
+```php
+'enqueue' => 'on_render',
+```
+
+For such an element the loader only **registers** its assets. They are enqueued when:
+
+- the render callback calls `cph_enqueue_element_assets( '{slug}' )` (it returns a stylesheet `<link>` when called after `wp_head`; echo it before the element's markup so there is no unstyled flash), or
+- the queried singular post's content contains the shortcode (assets then go in `<head>`), or
+- the WPBakery frontend editor is open.
+
+Its `gsap` modules are not enqueued sitewide; they are registered at render time (handles a theme already registered are left alone), so the element's script must list the `fg-gsap-*` handles it needs in its `deps`. Elements without the flag behave exactly as before.
+
 ### Map file
 
 Define WPBakery parameters in the map file:
@@ -210,4 +226,4 @@ Elements can define device-group parameters that provide per-breakpoint controls
 
 - **WPBakery Page Builder** — required for all elements
 - **Salient theme** — optional; provides enhanced param types (`nectar_group_header`, `nectar_range_slider`). Fallback implementations are included when Salient is not active.
-- **GSAP 3.13.0** — loaded from CDN only when elements need it. Available modules: `core`, `scrolltrigger`, `draggable`, `inertia`
+- **GSAP 3.13.0** — loaded from CDN only when elements need it. Available modules: `core`, `scrolltrigger`, `draggable`, `inertia`, `observer`, `customease`
