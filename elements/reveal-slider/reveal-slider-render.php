@@ -264,18 +264,18 @@ function cph_reveal_slider_shortcode( $atts ) {
 		<?php endif; ?>
 	</div>
 	<div class="cph-rs__bar">
-		<div class="cph-rs__counter"<?php echo $show_count ? '' : ' hidden'; ?> aria-hidden="true"><span class="cph-rs__count-current"><?php echo esc_html( $pad( 1 ) ); ?></span><span class="cph-rs__count-sep">/</span><span class="cph-rs__count-total"><?php echo esc_html( $pad( $total ) ); ?></span></div>
+		<div class="cph-rs__counter"<?php echo $show_count ? '' : ' hidden'; ?> aria-hidden="true"><span class="cph-rs__count-current"><?php foreach ( str_split( $pad( 1 ) ) as $d ) { echo '<span class="cph-rs__digit"><span>' . esc_html( $d ) . '</span></span>'; } ?></span><span class="cph-rs__count-sep">/</span><span class="cph-rs__count-total"><?php echo esc_html( $pad( $total ) ); ?></span></div>
 		<p class="cph-rs__caption"><span class="cph-rs__caption-text"><?php echo esc_html( $slides[0]['caption'] ); ?></span></p>
 		<div class="cph-rs__controls">
 			<?php if ( $autoplay ) : ?>
-			<button type="button" class="cph-rs__btn cph-rs__pause" aria-label="<?php esc_attr_e( 'Pause slideshow', 'cph-elements' ); ?>" data-label-pause="<?php esc_attr_e( 'Pause slideshow', 'cph-elements' ); ?>" data-label-play="<?php esc_attr_e( 'Play slideshow', 'cph-elements' ); ?>" hidden>
+			<button type="button" class="cph-rs__btn cph-rs__pause" aria-label="<?php esc_attr_e( 'Pause slideshow', 'cph-elements' ); ?>" data-label-pause="<?php esc_attr_e( 'Pause slideshow', 'cph-elements' ); ?>" data-label-play="<?php esc_attr_e( 'Play slideshow', 'cph-elements' ); ?>">
 				<svg class="cph-rs__icon-pause" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M9 6v12M15 6v12" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/></svg>
 				<svg class="cph-rs__icon-play" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M8 5.5v13l10.5-6.5z" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round"/></svg>
 			</button>
 			<?php endif; ?>
 			<?php if ( $total > 1 ) : ?>
-			<button type="button" class="cph-rs__btn cph-rs__prev" aria-controls="<?php echo esc_attr( $uid ); ?>-slides" aria-label="<?php esc_attr_e( 'Previous slide', 'cph-elements' ); ?>" hidden><?php echo cph_reveal_slider_arrow( 'prev' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></button>
-			<button type="button" class="cph-rs__btn cph-rs__next<?php echo $show_peek ? ' cph-rs__next--peeked' : ''; ?>" aria-controls="<?php echo esc_attr( $uid ); ?>-slides" aria-label="<?php esc_attr_e( 'Next slide', 'cph-elements' ); ?>" hidden><?php echo cph_reveal_slider_arrow( 'next' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></button>
+			<button type="button" class="cph-rs__btn cph-rs__prev" aria-controls="<?php echo esc_attr( $uid ); ?>-slides" aria-label="<?php esc_attr_e( 'Previous slide', 'cph-elements' ); ?>"><?php echo cph_reveal_slider_arrow( 'prev' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></button>
+			<button type="button" class="cph-rs__btn cph-rs__next<?php echo $show_peek ? ' cph-rs__next--peeked' : ''; ?>" aria-controls="<?php echo esc_attr( $uid ); ?>-slides" aria-label="<?php esc_attr_e( 'Next slide', 'cph-elements' ); ?>"><?php echo cph_reveal_slider_arrow( 'next' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></button>
 			<?php endif; ?>
 		</div>
 	</div>

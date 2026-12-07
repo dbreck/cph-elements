@@ -97,7 +97,7 @@
 	overflow: hidden;
 }
 
-.cph-rs .cph-rs__img {
+.cph-rs .cph-rs__media .cph-rs__img {
 	position: absolute;
 	inset: 0;
 	display: block;
@@ -174,7 +174,7 @@
 	pointer-events: none;
 }
 
-.cph-rs .cph-rs__peek-img {
+.cph-rs .cph-rs__peek-media .cph-rs__peek-img {
 	display: block;
 	width: 100%;
 	height: 100%;
@@ -268,7 +268,7 @@
 .cph-rs__counter {
 	justify-self: start;
 	display: inline-flex;
-	align-items: baseline;
+	align-items: center;
 	font-variant-numeric: tabular-nums lining-nums;
 	white-space: nowrap;
 }
@@ -279,6 +279,17 @@
 
 .cph-rs__count-current {
 	display: inline-flex;
+}
+
+.cph-rs__count-current,
+.cph-rs__count-sep,
+.cph-rs__count-total {
+	display: block;
+	line-height: inherit;
+}
+
+.cph-rs__count-current {
+	display: flex;
 }
 
 .cph-rs__digit {
@@ -321,7 +332,13 @@
 	display: inline-flex;
 	align-items: center;
 	gap: 0.25rem;
-	margin-right: -10px;
+	/* 44px hit areas without making the bar taller than one text line. */
+	margin: calc((1.8em - 44px) / 2) -10px calc((1.8em - 44px) / 2) 0;
+}
+
+/* Buttons keep their space before init (no shift) but only show when they work. */
+.cph-rs:not(.is-ready) .cph-rs__btn {
+	visibility: hidden;
 }
 
 .cph-rs .cph-rs__btn {

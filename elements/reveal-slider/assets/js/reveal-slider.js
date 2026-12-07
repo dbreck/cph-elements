@@ -252,6 +252,11 @@
 
 	Slider.prototype.setupCounter = function () {
 		if (!this.counterCur) { return; }
+		var existing = this.counterCur.querySelectorAll('.cph-rs__digit');
+		if (existing.length) {
+			this.digitSlots = Array.prototype.slice.call(existing);
+			return;
+		}
 		var text = this.counterCur.textContent.trim();
 		this.counterCur.textContent = '';
 		this.digitSlots = [];
