@@ -122,7 +122,8 @@
 			this.setupAutoplay();
 		}
 
-		if (!root.hasAttribute('tabindex')) { root.tabIndex = 0; }
+		// A focus stop for the arrow keys; a single photo has nothing to move through.
+		if (this.n > 1 && !root.hasAttribute('tabindex')) { root.tabIndex = 0; }
 
 		this.syncSlides();
 		this.updatePeek(false);

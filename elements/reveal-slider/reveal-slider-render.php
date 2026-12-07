@@ -136,7 +136,9 @@ function cph_reveal_slider_shortcode( $atts ) {
 	$source = in_array( $atts['caption_source'], array( 'caption', 'title', 'alt', 'custom', 'none' ), true ) ? $atts['caption_source'] : 'caption';
 	$custom = array();
 	if ( 'custom' === $source ) {
-		$raw    = function_exists( 'vc_value_from_safe' ) ? vc_value_from_safe( $atts['custom_captions'], true ) : $atts['custom_captions'];
+		// Decode without entity-encoding, so wp_strip_all_tags() below sees real tags; every
+		// caption is escaped again where it is printed.
+		$raw    = function_exists( 'vc_value_from_safe' ) ? vc_value_from_safe( $atts['custom_captions'], false ) : $atts['custom_captions'];
 		$raw    = str_replace( array( '<br />', '<br/>', '<br>' ), "\n", (string) $raw );
 		$custom = array_map( 'trim', preg_split( '/\r\n|\r|\n/', wp_strip_all_tags( $raw ) ) );
 	}
