@@ -412,7 +412,6 @@
 
 @media (max-width: 690px) {
 	.cph-rs__bar {
-		grid-template-columns: auto minmax(0, 1fr) auto;
 		gap: 0.75rem;
 	}
 }

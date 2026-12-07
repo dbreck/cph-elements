@@ -238,6 +238,7 @@
 			if (src.complete && src.naturalWidth) { setSrc(); } else { src.addEventListener('load', setSrc, { once: true }); }
 		}
 
+		gsap.killTweensOf([this.peek, this.peekLabel]);
 		gsap.set(this.peekMedia, { visibility: 'visible' });
 		if (animate && !this.reduced) {
 			gsap.fromTo(this.peek, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.7, delay: 0.05, ease: 'power3.out', clearProps: 'transform' });
@@ -460,6 +461,7 @@
 		this.root.classList.add('is-animating');
 
 		if (this.peek && mode !== 'expand') {
+			gsap.killTweensOf(this.peek);
 			gsap.to(this.peek, { autoAlpha: 0, duration: 0.25, ease: 'power1.out' });
 		}
 
@@ -568,7 +570,7 @@
 				if (self.hintTween) { self.hintTween.kill(); self.hintTween = null; }
 				if (self.tl) { self.discard(self.tl); }
 				self.root.classList.add('is-dragging');
-				if (self.peek) { gsap.to(self.peek, { autoAlpha: 0, duration: 0.2 }); }
+				if (self.peek) { gsap.killTweensOf(self.peek); gsap.to(self.peek, { autoAlpha: 0, duration: 0.2 }); }
 			},
 			onDrag: function () {
 				if (!self.dragging) { return; }
