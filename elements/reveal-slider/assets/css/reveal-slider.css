@@ -1,0 +1,448 @@
+/**
+ * CPH Reveal Slider
+ *
+ * Theme through custom properties on .cph-rs (or any ancestor):
+ *   --cph-rs-text            caption bar text color (default: inherited)
+ *   --cph-rs-accent          focus ring + autoplay progress (default: text color)
+ *   --cph-rs-bar-bg          caption bar background (default: transparent)
+ *   --cph-rs-caption-font    caption/counter font family (default: inherit)
+ *   --cph-rs-caption-size    caption/counter size
+ *   --cph-rs-caption-weight  caption/counter weight (default: inherit)
+ *   --cph-rs-gutter          left/right padding of the caption bar
+ *   --cph-rs-bar-pt / -pb    caption bar top/bottom padding
+ *   --cph-rs-stage-bg        color behind photos while they load
+ *   --cph-rs-peek-width      peek tile width
+ *   --cph-rs-peek-inset      peek tile distance from the stage corner
+ *   --cph-rs-peek-surface / --cph-rs-peek-ink   peek label strip colors
+ *
+ * @package CPH_Elements
+ */
+
+.cph-rs {
+	--_text: var(--cph-rs-text, currentColor);
+	--_accent: var(--cph-rs-accent, currentColor);
+	--_gutter: var(--cph-rs-gutter, clamp(1.4rem, 5vw, 4.5rem));
+	position: relative;
+	color: var(--_text);
+	outline: none;
+}
+
+.cph-rs:focus-visible {
+	outline: 2px solid var(--_accent);
+	outline-offset: 4px;
+}
+
+/* ---------- stage ---------- */
+
+.cph-rs__stage {
+	position: relative;
+	width: 100%;
+	aspect-ratio: var(--cph-rs-ratio, 3 / 2);
+	min-height: var(--cph-rs-min-height, 0);
+	max-height: var(--cph-rs-max-height, none);
+	overflow: hidden;
+	background: var(--cph-rs-stage-bg, rgba(127, 127, 127, 0.12));
+	isolation: isolate;
+	-webkit-user-select: none;
+	user-select: none;
+	-webkit-tap-highlight-color: transparent;
+}
+
+.cph-rs--viewport .cph-rs__stage,
+.cph-rs--fixed .cph-rs__stage {
+	aspect-ratio: auto;
+	height: var(--cph-rs-height, 80svh);
+}
+
+@media (max-width: 690px) {
+	.cph-rs--ratio .cph-rs__stage {
+		aspect-ratio: var(--cph-rs-ratio-phone, var(--cph-rs-ratio, 3 / 2));
+	}
+}
+
+.cph-rs.is-ready .cph-rs__stage {
+	cursor: grab;
+}
+
+.cph-rs.is-dragging .cph-rs__stage {
+	cursor: grabbing;
+}
+
+.cph-rs__slides {
+	position: absolute;
+	inset: 0;
+}
+
+.cph-rs__slide {
+	position: absolute;
+	inset: 0;
+	display: none;
+	margin: 0;
+}
+
+.cph-rs__slide.is-active {
+	display: block;
+	z-index: 1;
+}
+
+.cph-rs__slide.is-incoming {
+	display: block;
+	z-index: 2;
+	will-change: clip-path;
+}
+
+.cph-rs__media {
+	position: absolute;
+	inset: 0;
+	overflow: hidden;
+}
+
+.cph-rs .cph-rs__img {
+	position: absolute;
+	inset: 0;
+	display: block;
+	width: 100%;
+	height: 100%;
+	max-width: none;
+	margin: 0;
+	object-fit: cover;
+	-webkit-user-drag: none;
+	pointer-events: none;
+}
+
+.cph-rs.is-animating .cph-rs__img,
+.cph-rs.is-dragging .cph-rs__img {
+	will-change: transform;
+}
+
+/* ---------- peek tile ---------- */
+
+.cph-rs__peek {
+	position: absolute;
+	z-index: 5;
+	right: var(--cph-rs-peek-inset, clamp(12px, 2.2vw, 32px));
+	bottom: var(--cph-rs-peek-inset, clamp(12px, 2.2vw, 32px));
+	display: flex;
+	flex-direction: column;
+	width: var(--cph-rs-peek-width, clamp(92px, 15%, 232px));
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: 0;
+	background: none;
+	box-shadow: none;
+	color: inherit;
+	font: inherit;
+	text-align: left;
+	cursor: pointer;
+	-webkit-appearance: none;
+	appearance: none;
+}
+
+.cph-rs--peek-top-right .cph-rs__peek {
+	top: var(--cph-rs-peek-inset, clamp(12px, 2.2vw, 32px));
+	bottom: auto;
+}
+
+.cph-rs--peek-bottom-left .cph-rs__peek {
+	right: auto;
+	left: var(--cph-rs-peek-inset, clamp(12px, 2.2vw, 32px));
+}
+
+.cph-rs__peek[hidden],
+.cph-rs__btn[hidden] {
+	display: none !important;
+}
+
+.cph-rs__peek-media {
+	position: relative;
+	display: block;
+	width: 100%;
+	aspect-ratio: var(--cph-rs-ratio, 3 / 2);
+	overflow: hidden;
+	border-radius: var(--cph-rs-peek-radius, 2px);
+	background: rgba(0, 0, 0, 0.2);
+	box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.55);
+}
+
+.cph-rs__peek-media::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.55);
+	pointer-events: none;
+}
+
+.cph-rs .cph-rs__peek-img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	max-width: none;
+	object-fit: cover;
+}
+
+.cph-rs__peek-progress {
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	height: 2px;
+	background: #fff;
+	transform: scaleX(0);
+	transform-origin: 0 50%;
+	opacity: 0;
+	transition: opacity 0.3s;
+}
+
+.cph-rs.is-playing .cph-rs__peek-progress {
+	opacity: 0.9;
+}
+
+.cph-rs__peek-label {
+	display: flex;
+	align-items: baseline;
+	gap: 0.6em;
+	min-width: 0;
+	padding: 0.55em 0.75em 0.6em;
+	background: var(--cph-rs-peek-surface, rgba(255, 255, 255, 0.94));
+	color: var(--cph-rs-peek-ink, #1b1d22);
+	font-size: 12px;
+	line-height: 1.3;
+}
+
+.cph-rs__peek-eyebrow {
+	flex: none;
+	font-size: 10px;
+	letter-spacing: 0.16em;
+	text-transform: uppercase;
+	opacity: 0.75;
+}
+
+.cph-rs__peek-eyebrow::after {
+	content: " \2192";
+	letter-spacing: 0;
+}
+
+.cph-rs__peek-caption {
+	min-width: 0;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.cph-rs__peek:focus {
+	outline: none;
+}
+
+.cph-rs__peek:focus-visible .cph-rs__peek-media {
+	outline: 2px solid #fff;
+	outline-offset: 3px;
+}
+
+@media (max-width: 690px) {
+	.cph-rs__peek-caption {
+		display: none;
+	}
+
+	.cph-rs__peek-label {
+		padding: 0.45em 0.6em;
+	}
+}
+
+/* ---------- caption bar ---------- */
+
+.cph-rs__bar {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, auto) minmax(0, 1fr);
+	align-items: center;
+	gap: 1rem;
+	padding: var(--cph-rs-bar-pt, 1.5rem) var(--_gutter) var(--cph-rs-bar-pb, 0.25rem);
+	background: var(--cph-rs-bar-bg, transparent);
+	font-family: var(--cph-rs-caption-font, inherit);
+	font-size: var(--cph-rs-caption-size, clamp(1rem, 0.85rem + 0.45vw, 1.25rem));
+	font-weight: var(--cph-rs-caption-weight, inherit);
+	line-height: 1.8;
+}
+
+.cph-rs__counter {
+	justify-self: start;
+	display: inline-flex;
+	align-items: baseline;
+	font-variant-numeric: tabular-nums lining-nums;
+	white-space: nowrap;
+}
+
+.cph-rs__counter[hidden] {
+	display: none;
+}
+
+.cph-rs__count-current {
+	display: inline-flex;
+}
+
+.cph-rs__digit {
+	display: inline-grid;
+	overflow: hidden;
+}
+
+.cph-rs__digit > span {
+	grid-area: 1 / 1;
+	display: block;
+}
+
+.cph-rs__count-sep {
+	margin: 0 0.4em;
+	opacity: 0.55;
+}
+
+.cph-rs__count-total {
+	opacity: 0.55;
+}
+
+.cph-rs .cph-rs__caption {
+	display: grid;
+	margin: 0;
+	padding: 0;
+	overflow: hidden;
+	color: inherit;
+	font: inherit;
+	line-height: inherit;
+	text-align: center;
+}
+
+.cph-rs__caption-text {
+	grid-area: 1 / 1;
+	display: block;
+}
+
+.cph-rs__controls {
+	justify-self: end;
+	display: inline-flex;
+	align-items: center;
+	gap: 0.25rem;
+	margin-right: -10px;
+}
+
+.cph-rs .cph-rs__btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 44px;
+	height: 44px;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: none;
+	box-shadow: none;
+	color: inherit;
+	line-height: 1;
+	opacity: 0.7;
+	cursor: pointer;
+	transition: opacity 0.25s, transform 0.25s cubic-bezier(0.25, 1, 0.5, 1);
+	-webkit-appearance: none;
+	appearance: none;
+}
+
+.cph-rs .cph-rs__btn:hover {
+	opacity: 1;
+}
+
+.cph-rs .cph-rs__prev:hover {
+	transform: translateX(-3px);
+}
+
+.cph-rs .cph-rs__next:hover {
+	transform: translateX(3px);
+}
+
+.cph-rs .cph-rs__btn:disabled {
+	opacity: 0.25;
+	cursor: default;
+	transform: none;
+}
+
+.cph-rs .cph-rs__btn:focus {
+	outline: none;
+}
+
+.cph-rs .cph-rs__btn:focus-visible {
+	outline: 2px solid var(--_accent);
+	outline-offset: 2px;
+	opacity: 1;
+}
+
+.cph-rs__btn svg {
+	display: block;
+	width: 24px;
+	height: 24px;
+}
+
+/* The peek tile is the next control; the bar arrow is only its stand-in. */
+.cph-rs__next--peeked {
+	display: none !important;
+}
+
+.cph-rs__icon-play,
+.cph-rs__pause.is-paused .cph-rs__icon-pause {
+	display: none;
+}
+
+.cph-rs__pause.is-paused .cph-rs__icon-play {
+	display: block;
+}
+
+@media (max-width: 690px) {
+	.cph-rs__bar {
+		grid-template-columns: auto minmax(0, 1fr) auto;
+		gap: 0.75rem;
+	}
+}
+
+/* No caption bar: counter and controls sit on the photo. */
+.cph-rs--no-bar .cph-rs__bar {
+	position: absolute;
+	z-index: 6;
+	left: 0;
+	bottom: 0;
+	display: flex;
+	padding: var(--cph-rs-peek-inset, clamp(12px, 2.2vw, 32px));
+	background: none;
+	color: #fff;
+	text-shadow: 0 1px 12px rgba(0, 0, 0, 0.45);
+}
+
+.cph-rs--no-bar .cph-rs__caption {
+	display: none;
+}
+
+.cph-rs--no-bar.cph-rs--peek-bottom-left .cph-rs__bar {
+	left: auto;
+	right: 0;
+}
+
+/* ---------- screen reader only ---------- */
+
+.cph-rs__sr {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	padding: 0;
+	overflow: hidden;
+	clip: rect(0 0 0 0);
+	white-space: nowrap;
+	border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.cph-rs .cph-rs__btn {
+		transition: none;
+	}
+
+	.cph-rs .cph-rs__prev:hover,
+	.cph-rs .cph-rs__next:hover {
+		transform: none;
+	}
+}
