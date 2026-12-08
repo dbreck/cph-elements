@@ -96,14 +96,14 @@ function cph_render_featured_news( $card, $settings ) {
 			</header>
 		<?php endif; ?>
 
-		<article class="cph-news-featured__card">
-			<div class="cph-news-featured__image" style="--featured-radius: <?php echo esc_attr( $image_radius ); ?>">
-				<?php if ( ! empty( $card['image'] ) ) : ?>
+		<article class="cph-news-featured__card<?php echo empty( $card['image'] ) ? ' cph-news-featured__card--no-image' : ''; ?>">
+			<?php if ( ! empty( $card['image'] ) ) : ?>
+				<div class="cph-news-featured__image" style="--featured-radius: <?php echo esc_attr( $image_radius ); ?>">
 					<img src="<?php echo esc_url( $card['image'] ); ?>"
 					     alt="<?php echo esc_attr( $card['title'] ); ?>"
 					     loading="lazy" />
-				<?php endif; ?>
-			</div>
+				</div>
+			<?php endif; ?>
 
 			<div class="cph-news-featured__content">
 				<?php if ( 'yes' === $settings['show_date'] ) : ?>
@@ -253,14 +253,14 @@ function cph_render_news_card( $card, $settings ) {
 
 	ob_start();
 	?>
-	<article class="cph-news-card" style="--card-radius: <?php echo esc_attr( $card_radius ); ?>">
-		<div class="cph-news-card__image">
-			<?php if ( ! empty( $card['image'] ) ) : ?>
+	<article class="cph-news-card<?php echo empty( $card['image'] ) ? ' cph-news-card--no-image' : ''; ?>" style="--card-radius: <?php echo esc_attr( $card_radius ); ?>">
+		<?php if ( ! empty( $card['image'] ) ) : ?>
+			<div class="cph-news-card__image">
 				<img src="<?php echo esc_url( $card['image'] ); ?>"
 				     alt="<?php echo esc_attr( $card['title'] ); ?>"
 				     loading="lazy" />
-			<?php endif; ?>
-		</div>
+			</div>
+		<?php endif; ?>
 
 		<div class="cph-news-card__content">
 			<h3 class="cph-news-card__title"><?php echo esc_html( $card['title'] ); ?></h3>
@@ -512,14 +512,14 @@ function cph_render_news_list_item( $card, $settings ) {
 
 	ob_start();
 	?>
-	<a href="<?php echo esc_url( $card['permalink'] ); ?>" class="cph-news-list-item">
-		<div class="cph-news-list-item__image">
-			<?php if ( ! empty( $card['image'] ) ) : ?>
+	<a href="<?php echo esc_url( $card['permalink'] ); ?>" class="cph-news-list-item<?php echo empty( $card['image'] ) ? ' cph-news-list-item--no-image' : ''; ?>">
+		<?php if ( ! empty( $card['image'] ) ) : ?>
+			<div class="cph-news-list-item__image">
 				<img src="<?php echo esc_url( $card['image'] ); ?>"
 				     alt="<?php echo esc_attr( $card['title'] ); ?>"
 				     loading="lazy" />
-			<?php endif; ?>
-		</div>
+			</div>
+		<?php endif; ?>
 
 		<div class="cph-news-list-item__content">
 			<div class="cph-news-list-item__meta">

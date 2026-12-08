@@ -845,3 +845,29 @@
 	height: 100%;
 	max-width: none;
 }
+
+/* ==========================================================================
+   Text-only entries (post has no featured image)
+   The image wrapper is not rendered, so the layout closes up around the text.
+   ========================================================================== */
+
+.cph-news-featured__card--no-image {
+	grid-template-columns: 1fr;
+}
+
+.cph-news-featured__card--no-image .cph-news-featured__content {
+	max-width: 1100px;
+	padding-top: 0;
+}
+
+.cph-news-list-item--no-image,
+.cph-news-list-item--no-image:hover {
+	grid-template-columns: 1fr auto;
+}
+
+@media (max-width: 999px) {
+	.cph-news-list-item--no-image,
+	.cph-news-list-item--no-image:hover {
+		grid-template-columns: 1fr;
+	}
+}

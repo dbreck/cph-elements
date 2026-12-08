@@ -2,6 +2,12 @@
 
 All notable changes to CPH Elements are documented here. Versions correspond to GitHub releases (used by the in-plugin updater).
 
+## [1.14.1] — 2026-12-08
+
+### News Grid
+- **Text-only posts:** when a post has no featured image, the card, featured block and list row no longer render an empty image box. New modifier classes `cph-news-card--no-image`, `cph-news-featured__card--no-image`, `cph-news-list-item--no-image` close the layout up around the text.
+- **Fix:** List view toggle and Load More threw `btiNewsGridData is not defined`. The AJAX data was localized at the same `wp_enqueue_scripts` priority (60) the loader uses to register the script, so it ran first and was dropped; it now runs at 61.
+
 ## [1.14.0] — 2026-10-26
 
 ### Gallery Slider (element 1.5.0)

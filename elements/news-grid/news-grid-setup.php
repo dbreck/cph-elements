@@ -160,7 +160,7 @@ if ( ! function_exists( 'cph_news_grid_localize_script' ) ) {
 	}
 }
 
-add_action( 'wp_enqueue_scripts', 'cph_news_grid_localize_script', 60 );
+add_action( 'wp_enqueue_scripts', 'cph_news_grid_localize_script', 61 ); // After the loader registers the script (60).
 
 /*
  * ==========================================================================
