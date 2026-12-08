@@ -255,7 +255,9 @@
 
 .cph-rs__bar {
 	display: grid;
-	grid-template-columns: minmax(0, 1fr) minmax(0, auto) minmax(0, 1fr);
+	/* Counter and controls never shrink below their own width; a long caption
+	   wraps between them, a short one stays centred on the whole bar. */
+	grid-template-columns: minmax(max-content, 1fr) minmax(0, auto) minmax(max-content, 1fr);
 	align-items: center;
 	gap: 1rem;
 	padding: var(--cph-rs-bar-pt, 1.5rem) var(--_gutter) var(--cph-rs-bar-pb, 0.25rem);

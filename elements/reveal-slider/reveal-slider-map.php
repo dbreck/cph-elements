@@ -165,11 +165,12 @@ return array(
 		),
 		array(
 			'type'             => 'textfield',
-			'heading'          => esc_html__( 'Max Height (px)', 'cph-elements' ),
+			'heading'          => esc_html__( 'Max Height', 'cph-elements' ),
 			'param_name'       => 'max_height',
 			'value'            => '',
 			'edit_field_class' => 'vc_col-sm-6',
 			'group'            => esc_html__( 'Layout', 'cph-elements' ),
+			'description'      => esc_html__( 'Pixels (600) or a viewport height such as 80svh, 80vh or 80dvh. Caps the stage height; photos stay cover-cropped. Anything else is ignored.', 'cph-elements' ),
 		),
 		array(
 			'type'        => 'checkbox',

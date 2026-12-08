@@ -191,8 +191,10 @@ function cph_reveal_slider_shortcode( $atts ) {
 	if ( absint( $atts['min_height'] ) ) {
 		$vars[] = '--cph-rs-min-height: ' . absint( $atts['min_height'] ) . 'px';
 	}
-	if ( absint( $atts['max_height'] ) ) {
-		$vars[] = '--cph-rs-max-height: ' . absint( $atts['max_height'] ) . 'px';
+	// Max height: px (bare number or "600px") or a viewport unit (vh, svh, dvh).
+	if ( preg_match( '/^\s*(\d{1,4}(?:\.\d{1,2})?)\s*(px|vh|svh|dvh)?\s*$/i', (string) $atts['max_height'], $mh ) && (float) $mh[1] > 0 ) {
+		$unit   = isset( $mh[2] ) && '' !== $mh[2] ? strtolower( $mh[2] ) : 'px';
+		$vars[] = '--cph-rs-max-height: ' . $mh[1] . $unit;
 	}
 	foreach ( array( 'text_color' => '--cph-rs-text', 'accent_color' => '--cph-rs-accent', 'bar_bg' => '--cph-rs-bar-bg' ) as $key => $var ) {
 		$c = cph_reveal_slider_css_color( $atts[ $key ] );
